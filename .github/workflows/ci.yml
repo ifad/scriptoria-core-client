@@ -3,25 +3,29 @@ on:
   push:
     branches: [ master, "upgrade/**" ]
   pull_request:
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { ruby: "4.0.5" }
-          - { ruby: "3.4" }
-          # ffi (via typhoeus) needs Ruby >= 3.0
-          - { ruby: "3.0", typhoeus: "~> 1.4" }
+        # Full consumer range: garts (2.4 / Rails 4.2), edoc + noobs (2.6),
+        # up to the Ruby 4.0.5 upgrade target. The gem is Rails-agnostic
+        # (typhoeus only), so Ruby is the axis that matters.
+        ruby: ["2.4", "2.6", "2.7", "3.0", "3.4", "4.0.5"]
     name: "ruby ${{ matrix.ruby }}"
-    env:
-      BUNDLE_GEMFILE: test/Gemfile.ci
-      TYPHOEUS_VERSION: ${{ matrix.typhoeus }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ matrix.ruby }}
-          bundler-cache: true
-      - run: bundle exec ruby test/smoke.rb
+      - uses: actions/checkout@v4
+
+      # Run each Ruby from its official Docker image rather than setup-ruby:
+      # GitHub no longer ships an OS that can install 2.4/2.5/2.6 (ubuntu-20.04 is
+      # retired), and old containers' glibc clashes with checkout's node20. The
+      # image carries a working bundler; the runner is native amd64 (no
+      # emulation). bundler resolves typhoeus/ffi to the newest line each Ruby
+      # supports (1.4.1 + ffi 1.15.5 on 2.4; 1.6.0 on 3+).
+      - name: smoke
+        run: |
+          docker run --rm -v "$PWD":/gem -w /gem \
+            -e BUNDLE_GEMFILE=test/Gemfile.ci "ruby:${{ matrix.ruby }}" \
+            bash -c 'rm -f test/*.lock && bundle install --quiet && bundle exec ruby test/smoke.rb'
