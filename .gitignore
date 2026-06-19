@@ -33,3 +33,9 @@ build/
 
 # unless supporting rvm < 1.11.0 or doing something fancy, ignore this:
 .rvmrc
+
+Gemfile.lock
+test/*.lock
+
+# Local-only Ruby 4.0.5 smoke runner (AI scratch) — not committed
+Dockerfile.ai

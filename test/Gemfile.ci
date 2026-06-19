@@ -1,0 +1,6 @@
+# CI / smoke Gemfile. Runtime dep is typhoeus. TYPHOEUS_VERSION lets the matrix
+# pin a line.
+source 'https://rubygems.org'
+ci = ->(name, default = nil) { v = ENV[name].to_s.strip; v.empty? ? default : v }
+gem 'scriptoria-core-client', path: '..'
+gem 'typhoeus', ci.('TYPHOEUS_VERSION', '>= 1.0')

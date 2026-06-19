@@ -53,7 +53,11 @@ module ScriptoriaCore
       if path =~ /http/
         path
       else
-        URI.join(@@base_uri, path)
+        # Return a String, not a URI. Typhoeus::Request and its stub matching
+        # only coerce a URI to a String on newer typhoeus (1.6+, what Ruby 3+
+        # resolves); on the 1.4.x line that Ruby 2.4 pulls a URI silently fails
+        # to match, breaking real requests too.
+        URI.join(@@base_uri, path).to_s
       end
     end
   end

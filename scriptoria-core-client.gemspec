@@ -15,6 +15,12 @@ Gem::Specification.new do |s|
   s.files             = `git ls-files`.split("\n")
   s.require_paths     = ["lib"]
 
+  # Consumers span Ruby 2.4 (garts, Rails 4.2) up to 4.0.5 (edoc/noobs upgrades).
+  # The gem is Rails-agnostic (typhoeus only), so Ruby is the meaningful axis.
+  s.required_ruby_version = '>= 2.4'
+
+  # ~> 1.0 lets the bundler resolver pick the newest typhoeus line each Ruby
+  # supports (1.3 + ffi 1.12 on 2.4; 1.4 + ffi 1.15/1.17 on newer).
   s.add_dependency('typhoeus', '~> 1.0')
 
   s.add_development_dependency 'webmock'
