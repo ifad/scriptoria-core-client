@@ -22,10 +22,16 @@ jobs:
       # GitHub no longer ships an OS that can install 2.4/2.5/2.6 (ubuntu-20.04 is
       # retired), and old containers' glibc clashes with checkout's node20. The
       # image carries a working bundler; the runner is native amd64 (no
-      # emulation). bundler resolves typhoeus/ffi to the newest line each Ruby
-      # supports (1.4.1 + ffi 1.15.5 on 2.4; 1.6.0 on 3+).
+      # emulation).
+      #
+      # BUNDLE_FORCE_RUBY_PLATFORM=true is required: the 2.6/2.7 images' bundler
+      # otherwise grabs a precompiled ffi-1.17.x binary (requires ruby >= 3.0) and
+      # fails to backtrack. Forcing the ruby platform makes it resolve ffi from
+      # source, honouring required_ruby_version (ffi 1.15.5 on 2.4-2.7, typhoeus
+      # 1.4.1; 1.6.0 on 3+).
       - name: smoke
         run: |
           docker run --rm -v "$PWD":/gem -w /gem \
-            -e BUNDLE_GEMFILE=test/Gemfile.ci "ruby:${{ matrix.ruby }}" \
+            -e BUNDLE_GEMFILE=test/Gemfile.ci -e BUNDLE_FORCE_RUBY_PLATFORM=true \
+            "ruby:${{ matrix.ruby }}" \
             bash -c 'rm -f test/*.lock && bundle install --quiet && bundle exec ruby test/smoke.rb'
