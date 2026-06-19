@@ -1,3 +1,4 @@
+require 'json'
 require 'scriptoria_core/client/version'
 
 module ScriptoriaCore
